@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Sovereign Equity Playground — Post-AI Economic Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fffbf2;
+      --bg-glow: radial-gradient(900px 420px at 15% -10%, #fef3c7 0%, rgba(255, 251, 242, 0) 70%);
+      --surface: #ffffff;
+      --surface-muted: #f8f3ea;
+      --border: #ebe2d3;
+      --border-hover: #d6c8b2;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --accent: #047857;
+      --accent-hover: #065f46;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --se-color: #059669;
+      --cap-color: #c2410c;
+      --nordic-color: #2563eb;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(120, 88, 40, 0.05);
+      --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-repeat: no-repeat;
+      accent-color: var(--accent);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header */
+    header {
+      padding: 2rem 0 1.25rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.55rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 0.4rem 0 0;
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      max-width: 640px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 40px;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-muted);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Presets */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1.15rem 0 1.4rem;
+    }
+
+    .preset-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 0.25rem;
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Main Grid */
+    main {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      padding-bottom: 3rem;
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Controls Sidebar */
+    .controls {
+      padding: 1.25rem 1.3rem;
+      position: sticky;
+      top: 1.25rem;
+      max-height: calc(100vh - 2.5rem);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 980px) {
+      .controls {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    .group-heading {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin: 1.15rem 0 0.75rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .group-heading:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .control {
+      margin-bottom: 0.95rem;
+    }
+
+    .control:last-child { margin-bottom: 0; }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .control-top label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .val-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.08rem 0.5rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .control-hint {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 0.1rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 24px;
+      margin: 0.15rem 0;
+      cursor: pointer;
+    }
+
+    @supports not (accent-color: auto) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        background: var(--border);
+        border-radius: 999px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 18px;
+        width: 18px;
+        border-radius: 50%;
+        background: var(--accent);
+        margin-top: -6px;
+      }
+    }
+
+    /* Legend & Snapshot Bar */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      font-size: 0.86rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .legend-line {
+      width: 22px;
+      height: 0;
+      display: inline-block;
+    }
+
+    .legend-line.se { border-top: 3px solid var(--se-color); }
+    .legend-line.cap { border-top: 2.5px dashed var(--cap-color); }
+    .legend-line.nordic { border-top: 2.5px dotted var(--nordic-color); }
+
+    .horizon-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi {
+      padding: 1rem 1.1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.48rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0.2rem 0 0.25rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .secondary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.6rem 1.25rem;
+      padding: 0.75rem 1.15rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
+    .secondary-bar strong {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink);
+      margin-left: 0.3rem;
+    }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 760px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      padding: 1.15rem 1.2rem 0.95rem;
+      position: relative;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .chart-card h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .chart-hover-readout {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      min-height: 1.1em;
+    }
+
+    .chart-desc {
+      margin: 0.15rem 0 0.65rem;
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+    }
+
+    svg.chart {
+      width: 100%;
+      height: 225px;
+      display: block;
+      overflow: visible;
+      cursor: crosshair;
+    }
+
+    /* Accessible Data Table Fallback */
+    details.data-table-wrap {
+      margin-top: 1.15rem;
+      padding: 0.85rem 1.15rem;
+    }
+
+    details.data-table-wrap summary {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.data-table-wrap summary::-webkit-details-marker { display: none; }
+
+    .table-scroll {
+      overflow-x: auto;
+      margin-top: 0.85rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.5rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    td.num { font-family: var(--font-mono); font-size: 0.8rem; }
+
+    footer {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    footer code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--surface-muted);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            Interactive Economic Simulator
+          </div>
+          <h1>Sovereign Equity Playground</h1>
+          <p class="subtitle">Adjust AI automation, sovereign fund payouts, levies, and housing supply to compare 30-year outcomes across Pure Capitalism, Nordic Social Democracy, and Sovereign Equity.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn" id="reset-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Reset
+          </button>
+          <a class="btn" href="https://asubedi.com.np/blog/sovereign-equity-after-capitalism/" target="_blank" rel="noopener">
+            Read Essay
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+          <a class="btn btn-primary" href="https://github.com/ashishsubedi/sovereign-equity-sim" target="_blank" rel="noopener">
+            GitHub Source
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="preset-row" id="presets" role="group" aria-label="Scenario Presets">
+        <span class="preset-label">Try a scenario:</span>
+        <button type="button" class="preset-btn active" data-preset="baseline">Baseline</button>
+        <button type="button" class="preset-btn" data-preset="warrant2_30">2%/yr &amp; 30% Cap</button>
+        <button type="button" class="preset-btn" data-preset="high_draw">12% Payout</button>
+        <button type="button" class="preset-btn" data-preset="levy30">30% AI Levy</button>
+        <button type="button" class="preset-btn" data-preset="nimby">NIMBY Housing</button>
+        <button type="button" class="preset-btn" data-preset="estate100m">100% Estate &gt;$100M</button>
+        <button type="button" class="preset-btn" data-preset="estate10m">100% Estate &gt;$10M</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="card controls" aria-label="Simulation Levers">
+        <div class="group-heading">1. AI Shock</div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="gamma_end">AI Automation Weight</label>
+            <span class="val-badge" id="val_gamma_end">75%</span>
+          </div>
+          <input type="range" id="gamma_end" min="0.40" max="0.90" step="0.05" value="0.75">
+          <div class="control-hint">50% Mild · 65% Severe · 75% Transformative</div>
+        </div>
+
+        <div class="group-heading">2. Sovereign Fund Levers</div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="csef_draw_rate">Annual Payout Rate</label>
+            <span class="val-badge" id="val_csef_draw_rate">3.5%</span>
+          </div>
+          <input type="range" id="csef_draw_rate" min="0.005" max="0.30" step="0.005" value="0.035">
+          <div class="control-hint">Draw on 5-yr trailing fund value (5% real return)</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="tau_dst">Destination AI Levy</label>
+            <span class="val-badge" id="val_tau_dst">6%</span>
+          </div>
+          <input type="range" id="tau_dst" min="0.00" max="0.50" step="0.01" value="0.06">
+          <div class="control-hint">Levy on automated value-added into the fund</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="equity_warrant_rate">Equity Warrant Rate</label>
+            <span class="val-badge" id="val_equity_warrant_rate">1.0%/yr</span>
+          </div>
+          <input type="range" id="equity_warrant_rate" min="0.00" max="0.05" step="0.005" value="0.01">
+          <div class="control-hint">Annual non-voting equity from mature firms</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="equity_cap">Cumulative Equity Cap</label>
+            <span class="val-badge" id="val_equity_cap">10%</span>
+          </div>
+          <input type="range" id="equity_cap" min="0.00" max="0.70" step="0.02" value="0.10">
+          <div class="control-hint">Hard ownership ceiling on mature firms</div>
+        </div>
+
+        <div class="group-heading">3. Distribution &amp; Real Economy</div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="liquid_dividend_share">Cash / Commons Split</label>
+            <span class="val-badge" id="val_liquid_dividend_share">70 / 30</span>
+          </div>
+          <input type="range" id="liquid_dividend_share" min="0.00" max="1.00" step="0.05" value="0.70">
+          <div class="control-hint">Liquid UBC cash vs. cost-lowering commons</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="estate_diffusion_rate">Estate Diffusion Rate</label>
+            <span class="val-badge" id="val_estate_diffusion_rate">55%</span>
+          </div>
+          <input type="range" id="estate_diffusion_rate" min="0.00" max="1.00" step="0.05" value="0.55">
+          <div class="control-hint">Excess estate share recycled to fund + youth</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="estate_cap_m">Estate Threshold</label>
+            <span class="val-badge" id="val_estate_cap_m">$30M</span>
+          </div>
+          <input type="range" id="estate_cap_m" min="3" max="150" step="1" value="30">
+          <div class="control-hint">Model analogue ($30M ≈ 26× mean wealth)</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="housing_supply_elasticity">Housing Elasticity</label>
+            <span class="val-badge" id="val_housing_supply_elasticity">1.30</span>
+          </div>
+          <input type="range" id="housing_supply_elasticity" min="0.08" max="2.00" step="0.02" value="1.30">
+          <div class="control-hint">Lower = tighter zoning (&lt;0.30 rent capture)</div>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="capital_flight_rate">Capital Flight</label>
+            <span class="val-badge" id="val_capital_flight_rate">1%</span>
+          </div>
+          <input type="range" id="capital_flight_rate" min="0.00" max="0.25" step="0.01" value="0.01">
+          <div class="control-hint">Share of automated rent leaked abroad</div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="legend-bar">
+          <div class="legend" aria-label="Chart Series Legend">
+            <span class="legend-item"><span class="legend-line se" aria-hidden="true"></span>Sovereign Equity (Yours)</span>
+            <span class="legend-item"><span class="legend-line cap" aria-hidden="true"></span>Pure Capitalism</span>
+            <span class="legend-item"><span class="legend-line nordic" aria-hidden="true"></span>Nordic Social Democracy</span>
+          </div>
+          <span class="horizon-pill">30-Year Horizon</span>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid" aria-live="polite"></div>
+        <div class="card secondary-bar" id="secondary-bar"></div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="chart-header">
+              <h2>Wealth Gini</h2>
+              <span class="chart-hover-readout" id="hover-wealth-gini">Hover chart to inspect</span>
+            </div>
+            <p class="chart-desc">Lower is more equal (includes per-capita sovereign fund claim).</p>
+            <svg class="chart" id="chart-wealth-gini" viewBox="0 0 460 225" role="img" aria-label="Wealth Gini trajectory over 30 years"></svg>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-header">
+              <h2>Median Real Income</h2>
+              <span class="chart-hover-readout" id="hover-median-income">Hover chart to inspect</span>
+            </div>
+            <p class="chart-desc">Median household disposable income adjusted for cost of living.</p>
+            <svg class="chart" id="chart-median-income" viewBox="0 0 460 225" role="img" aria-label="Median real income trajectory over 30 years"></svg>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-header">
+              <h2>Top-10% Builder Upside</h2>
+              <span class="chart-hover-readout" id="hover-top10">Hover chart to inspect</span>
+            </div>
+            <p class="chart-desc">After-tax income for top-decile builders and founders.</p>
+            <svg class="chart" id="chart-top10" viewBox="0 0 460 225" role="img" aria-label="Top 10 percent after-tax income over 30 years"></svg>
+          </div>
+          <div class="card chart-card">
+            <div class="chart-header">
+              <h2>Fiscal Balance (% of GDP)</h2>
+              <span class="chart-hover-readout" id="hover-fiscal">Hover chart to inspect</span>
+            </div>
+            <p class="chart-desc">General government budget balance (ring-fenced fund excluded).</p>
+            <svg class="chart" id="chart-fiscal" viewBox="0 0 460 225" role="img" aria-label="Fiscal balance percent of GDP over 30 years"></svg>
+          </div>
+        </div>
+
+        <details class="card data-table-wrap">
+          <summary>
+            <span>Year-30 Comparison Table (All Metrics)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Regime</th>
+                  <th>Wealth Gini</th>
+                  <th>Income Gini</th>
+                  <th>Median Income</th>
+                  <th>Top-10% Upside</th>
+                  <th>Cost of Living</th>
+                  <th>Demand Util.</th>
+                  <th>Fiscal / GDP</th>
+                </tr>
+              </thead>
+              <tbody id="summary-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <footer>
+          Runs entirely in your browser. Explore the full Python simulation and scripts on GitHub.
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const RHO = 0.45;
+    const GAMMA_0 = 0.35;
+    const MORTALITY = 0.02;
+    const N_AGENTS = 800;
+    const YEARS = 30;
+
+    const REGIMES = {
+      pure_capitalism: {
+        name: 'pure_capitalism', tau_labor: 0.15, tau_cap: 0.15, tau_dst: 0.0,
+        equity_warrant_rate: 0.0, equity_cap: 0.0, tau_land: 0.0, estate_cap: 78.0,
+        estate_diffusion_rate: 0.0, youth_grant_share: 0.0, csef_draw_rate: 0.0,
+        liquid_dividend_share: 0.0, housing_supply_elasticity: 0.40,
+        commons_share: 0.0, capital_flight_rate: 0.05, base_tfp_growth: 0.015,
+        nordic_displacement_benefit: 0.0, land_rent_share: 0.15,
+        investment_share: 0.20, depreciation: 0.06,
+      },
+      nordic_social_democracy: {
+        name: 'nordic_social_democracy', tau_labor: 0.45, tau_cap: 0.25, tau_dst: 0.0,
+        equity_warrant_rate: 0.0, equity_cap: 0.0, tau_land: 0.005, estate_cap: 78.0,
+        estate_diffusion_rate: 0.0, youth_grant_share: 0.0, csef_draw_rate: 0.0,
+        liquid_dividend_share: 0.0, housing_supply_elasticity: 0.50,
+        commons_share: 0.15, capital_flight_rate: 0.08, base_tfp_growth: 0.015,
+        nordic_displacement_benefit: 0.35, land_rent_share: 0.15,
+        investment_share: 0.20, depreciation: 0.06,
+      },
+      sovereign_equity_v02: {
+        name: 'sovereign_equity_v02', tau_labor: 0.15, tau_cap: 0.15, tau_dst: 0.06,
+        equity_warrant_rate: 0.01, equity_cap: 0.10, tau_land: 0.012, estate_cap: 78.0,
+        estate_diffusion_rate: 0.55, youth_grant_share: 0.50, csef_draw_rate: 0.035,
+        liquid_dividend_share: 0.70, housing_supply_elasticity: 1.30,
+        commons_share: 0.30, capital_flight_rate: 0.01, base_tfp_growth: 0.015,
+        nordic_displacement_benefit: 0.0, land_rent_share: 0.15,
+        investment_share: 0.20, depreciation: 0.06,
+      },
+    };
+
+    const PRESETS = {
+      baseline: { gamma_end: 0.75, csef_draw_rate: 0.035, tau_dst: 0.06, equity_warrant_rate: 0.01, equity_cap: 0.10, liquid_dividend_share: 0.70, estate_diffusion_rate: 0.55, estate_cap_m: 30, housing_supply_elasticity: 1.30, capital_flight_rate: 0.01 },
+      warrant2_30: { gamma_end: 0.75, csef_draw_rate: 0.035, tau_dst: 0.06, equity_warrant_rate: 0.02, equity_cap: 0.30, liquid_dividend_share: 0.70, estate_diffusion_rate: 0.55, estate_cap_m: 30, housing_supply_elasticity: 1.30, capital_flight_rate: 0.01 },
+      high_draw: { gamma_end: 0.75, csef_draw_rate: 0.12, tau_dst: 0.06, equity_warrant_rate: 0.01, equity_cap: 0.10, liquid_dividend_share: 0.70, estate_diffusion_rate: 0.55, estate_cap_m: 30, housing_supply_elasticity: 1.30, capital_flight_rate: 0.01 },
+      levy30: { gamma_end: 0.75, csef_draw_rate: 0.035, tau_dst: 0.30, equity_warrant_rate: 0.01, equity_cap: 0.10, liquid_dividend_share: 0.70, estate_diffusion_rate: 0.55, estate_cap_m: 30, housing_supply_elasticity: 1.30, capital_flight_rate: 0.01 },
+      nimby: { gamma_end: 0.75, csef_draw_rate: 0.035, tau_dst: 0.06, equity_warrant_rate: 0.01, equity_cap: 0.10, liquid_dividend_share: 0.70, estate_diffusion_rate: 0.55, estate_cap_m: 30, housing_supply_elasticity: 0.20, capital_flight_rate: 0.01 },
+      estate100m: { gamma_end: 0.75, csef_draw_rate: 0.035, tau_dst: 0.06, equity_warrant_rate: 0.01, equity_cap: 0.10, liquid_dividend_share: 0.70, estate_diffusion_rate: 1.00, estate_cap_m: 100, housing_supply_elasticity: 1.30, capital_flight_rate: 0.01 },
+      estate10m: { gamma_end: 0.75, csef_draw_rate: 0.035, tau_dst: 0.06, equity_warrant_rate: 0.01, equity_cap: 0.10, liquid_dividend_share: 0.70, estate_diffusion_rate: 1.00, estate_cap_m: 10, housing_supply_elasticity: 1.30, capital_flight_rate: 0.01 },
+    };
+
+    function mulberry32(a) {
+      return function () {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function lognormal(rng, meanLog, sigma) {
+      const u1 = Math.max(1e-12, rng());
+      const u2 = rng();
+      return Math.exp(meanLog + sigma * Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2));
+    }
+
+    function gini(arr) {
+      const sorted = Float64Array.from(arr).sort();
+      const n = sorted.length;
+      let total = 0, weighted = 0;
+      for (let i = 0; i < n; i++) { total += sorted[i]; weighted += (i + 1) * sorted[i]; }
+      return (n === 0 || total <= 0) ? 0 : (2.0 * weighted - (n + 1) * total) / (n * total);
+    }
+
+    function median(arr) {
+      const sorted = Float64Array.from(arr).sort();
+      const mid = sorted.length >> 1;
+      return sorted.length % 2 ? sorted[mid] : 0.5 * (sorted[mid - 1] + sorted[mid]);
+    }
+
+    function fitPower(raw, targetGini, targetMean, incomeSplit) {
+      const n = raw.length;
+      const tmp = new Float64Array(n);
+      function transform(p) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) { const v = Math.pow(raw[i], p); tmp[i] = v; sum += v; }
+        const m = sum / n;
+        for (let i = 0; i < n; i++) tmp[i] /= m;
+        return tmp;
+      }
+      function score(p) {
+        const y = transform(p);
+        if (!incomeSplit) return gini(y);
+        const [lw, cw, netTax] = incomeSplit;
+        let sumL = 0, sumC = 0;
+        for (let i = 0; i < n; i++) { sumL += y[i] * lw[i]; sumC += y[i] * cw[i]; }
+        const inc = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+          inc[i] = (1.0 - netTax[i]) * (0.65 * (y[i] * lw[i]) / sumL + 0.35 * (y[i] * cw[i]) / sumC);
+        }
+        return gini(inc);
+      }
+      let lo = 0.05, hi = 8.0;
+      for (let iter = 0; iter < 45; iter++) {
+        const mid = 0.5 * (lo + hi);
+        if (score(mid) < targetGini) lo = mid; else hi = mid;
+      }
+      const out = Float64Array.from(transform(0.5 * (lo + hi)));
+      if (targetMean !== null) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) sum += out[i];
+        const scale = targetMean / (sum / n);
+        for (let i = 0; i < n; i++) out[i] *= scale;
+      }
+      return out;
+    }
+
+    const BASE_POP = (() => {
+      const rng = mulberry32(42);
+      const nB = Math.round(0.10 * N_AGENTS);
+      const nS = Math.round(0.50 * N_AGENTS);
+      const isBuilder = new Uint8Array(N_AGENTS);
+      const mpc = new Float64Array(N_AGENTS);
+      const kappa = new Float64Array(N_AGENTS);
+      const rawEarn = new Float64Array(N_AGENTS);
+      const rawWealth = new Float64Array(N_AGENTS);
+      for (let i = 0; i < N_AGENTS; i++) {
+        if (i < nB) {
+          isBuilder[i] = 1; mpc[i] = 0.35; kappa[i] = 0.55;
+          rawEarn[i] = lognormal(rng, Math.log(7.0), 0.45);
+          rawWealth[i] = lognormal(rng, Math.log(38.0), 0.55);
+        } else if (i < nB + nS) {
+          mpc[i] = 0.70; kappa[i] = 0.12;
+          rawEarn[i] = lognormal(rng, Math.log(1.1), 0.30);
+          rawWealth[i] = lognormal(rng, Math.log(2.4), 0.50);
+        } else {
+          mpc[i] = 0.88; kappa[i] = 0.03;
+          rawEarn[i] = lognormal(rng, Math.log(0.5), 0.25);
+          rawWealth[i] = lognormal(rng, Math.log(0.7), 0.45);
+        }
+      }
+      const baseWealth = fitPower(rawWealth, 0.75, 3.0, null);
+      return { isBuilder, mpc, kappa, rawEarn, baseWealth };
+    })();
+
+    function runSimulation(regimeName, gammaEnd, overrides = {}) {
+      const cfg = { ...REGIMES[regimeName], ...overrides };
+      const hasCsef = cfg.equity_cap > 0 || cfg.csef_draw_rate > 0 || cfg.estate_diffusion_rate > 0;
+      const { isBuilder, mpc, kappa, rawEarn, baseWealth } = BASE_POP;
+
+      const oneMinusK = new Float64Array(N_AGENTS);
+      const netTax = new Float64Array(N_AGENTS);
+      for (let i = 0; i < N_AGENTS; i++) {
+        oneMinusK[i] = 1.0 - kappa[i];
+        netTax[i] = cfg.tau_labor * oneMinusK[i] + cfg.tau_cap * kappa[i];
+      }
+      const earn = fitPower(rawEarn, 0.42, 1.0, [oneMinusK, kappa, netTax]);
+      const labW = new Float64Array(N_AGENTS);
+      const capW = new Float64Array(N_AGENTS);
+      let sumL = 0, sumC = 0;
+      for (let i = 0; i < N_AGENTS; i++) {
+        labW[i] = earn[i] * oneMinusK[i];
+        capW[i] = earn[i] * kappa[i];
+        sumL += labW[i]; sumC += capW[i];
+      }
+      const meanL = sumL / N_AGENTS, meanC = sumC / N_AGENTS;
+      for (let i = 0; i < N_AGENTS; i++) { labW[i] /= meanL; capW[i] /= meanC; }
+
+      const wealth = Float64Array.from(baseWealth);
+      let A = 1.0, K = 1.0, L = 1.0;
+      let equityStake = 0.0, csef = 0.0, col = 1.0;
+      const csefHistory = [];
+      const gShare = cfg.tau_labor * 0.65 + cfg.tau_cap * 0.35;
+
+      let mpcSum = 0, nonBuilderCount = 0, mpcNbSum = 0;
+      for (let i = 0; i < N_AGENTS; i++) {
+        mpcSum += mpc[i];
+        if (!isBuilder[i]) { nonBuilderCount++; mpcNbSum += mpc[i]; }
+      }
+      const mpcMean = mpcSum / N_AGENTS;
+      const nonBuilderShare = nonBuilderCount / N_AGENTS;
+      const mpcNonBuilder = mpcNbSum / nonBuilderCount;
+      const builderRefReturn = 1.0 - 0.15 - 0.5 * 0.15;
+
+      const rows = [];
+      const dynCapW = new Float64Array(N_AGENTS);
+      const netPerY = new Float64Array(N_AGENTS);
+      const disposable = new Float64Array(N_AGENTS);
+      const broadWealth = new Float64Array(N_AGENTS);
+
+      for (let t = 0; t < YEARS; t++) {
+        const progress = t / Math.max(YEARS - 1, 1);
+        const gamma = GAMMA_0 + (gammaEnd - GAMMA_0) * progress;
+        const denom = gamma * Math.pow(K, RHO) + (1.0 - gamma) * Math.pow(L, RHO);
+        const yPot = A * Math.pow(denom, 1.0 / RHO);
+        const laborShare = (1.0 - gamma) * Math.pow(L, RHO) / denom;
+        const capitalShare = 1.0 - laborShare;
+        const csefOwn = Math.min(cfg.equity_cap, equityStake);
+        const privateCapShare = capitalShare * (1.0 - csefOwn);
+
+        let wSum = 0;
+        for (let i = 0; i < N_AGENTS; i++) wSum += wealth[i];
+        const wMean = Math.max(wSum / N_AGENTS, 1e-12);
+        for (let i = 0; i < N_AGENTS; i++) dynCapW[i] = t > 0 ? wealth[i] / wMean : capW[i];
+
+        const dstPerY = cfg.tau_dst * capitalShare;
+        let autoSum = 0;
+        for (let i = 0; i < N_AGENTS; i++) {
+          autoSum += 0.70 * (privateCapShare * dynCapW[i]) + 0.30 * (laborShare * labW[i]);
+        }
+        const autoMean = Math.max(autoSum / N_AGENTS, 1e-12);
+
+        let mpcNetSum = 0;
+        for (let i = 0; i < N_AGENTS; i++) {
+          const lpy = laborShare * labW[i];
+          const cpy = privateCapShare * dynCapW[i];
+          const ab = (0.70 * cpy + 0.30 * lpy) / autoMean;
+          const npy = (1.0 - cfg.tau_labor) * lpy + (1.0 - cfg.tau_cap) * cpy - dstPerY * ab;
+          netPerY[i] = npy;
+          mpcNetSum += mpc[i] * npy;
+        }
+
+        let draw = 0;
+        if (csefHistory.length > 0) {
+          const slice = csefHistory.slice(-5);
+          draw = cfg.csef_draw_rate * (slice.reduce((a, b) => a + b, 0) / slice.length);
+        }
+        const dividendPc = draw * cfg.liquid_dividend_share;
+        const commonsSpend = draw * cfg.commons_share;
+
+        const displaced = Math.max(0.0, 1.0 - laborShare / 0.65);
+        const obligations = cfg.nordic_displacement_benefit * displaced * yPot;
+        const nordicPerNb = obligations / Math.max(nonBuilderShare, 1e-6);
+
+        const invest = cfg.investment_share * yPot;
+        const gBase = gShare * yPot;
+        const csefReinvestRate = hasCsef
+          ? (csefOwn * capitalShare + dstPerY + cfg.tau_land * cfg.land_rent_share) : 0.0;
+        const mpcIncome = (mpcNetSum / N_AGENTS) + csefReinvestRate;
+        const constDemand = mpcMean * dividendPc + commonsSpend + mpcNonBuilder * obligations + invest + gBase;
+        const yRaw = mpcIncome < 0.99 ? constDemand / (1.0 - mpcIncome) : 1e9;
+        const utilization = Math.min(1.0, yRaw / yPot);
+        const gdpReal = yPot * utilization;
+        const excessDemand = Math.max(0.0, yRaw / yPot - 1.0);
+
+        for (let i = 0; i < N_AGENTS; i++) {
+          disposable[i] = gdpReal * netPerY[i] + dividendPc + (isBuilder[i] ? 0.0 : nordicPerNb);
+        }
+
+        let revenue = (cfg.tau_labor * laborShare + cfg.tau_cap * privateCapShare) * gdpReal;
+        if (!hasCsef) revenue += (dstPerY + cfg.tau_land * cfg.land_rent_share) * gdpReal;
+        const fiscalPct = 100.0 * (revenue - (gBase + obligations)) / Math.max(gdpReal, 1e-12);
+
+        const capToCsef = csefOwn * capitalShare * gdpReal;
+        const dstRevenue = dstPerY * gdpReal;
+        const landRevenue = cfg.tau_land * cfg.land_rent_share * gdpReal;
+
+        let diffSum = 0;
+        for (let i = 0; i < N_AGENTS; i++) {
+          diffSum += cfg.estate_diffusion_rate * MORTALITY * Math.max(wealth[i] - cfg.estate_cap, 0.0);
+        }
+        const diffusion = diffSum / N_AGENTS;
+        const youthGrants = diffusion * cfg.youth_grant_share;
+        const rCsef = hasCsef ? 0.05 : 0.0;
+        csef = Math.max(
+          0.0,
+          csef * (1.0 + rCsef) + capToCsef + (hasCsef ? dstRevenue + landRevenue : 0.0)
+          + diffusion * (1.0 - cfg.youth_grant_share) - draw
+        );
+        csefHistory.push(csef);
+
+        const matureShare = cfg.equity_cap > 0 ? Math.min(0.80, 0.25 + 0.60 * progress) : 0.0;
+        if (cfg.equity_cap > 0) {
+          equityStake = Math.min(cfg.equity_cap, equityStake + cfg.equity_warrant_rate * matureShare);
+        }
+
+        const builderReturn = 1.0 - cfg.tau_labor - 0.5 * cfg.tau_cap;
+        const incentive = builderReturn / builderRefReturn;
+        const grantBoost = (cfg.estate_diffusion_rate > 0 && cfg.youth_grant_share > 0) ? 0.0025 : 0.0;
+        const tfpGrowth = cfg.base_tfp_growth * (0.55 + 0.45 * incentive)
+          - 0.025 * Math.max(0.0, cfg.tau_labor - 0.15)
+          - 0.03 * cfg.capital_flight_rate + grantBoost;
+        A *= Math.max(1.0 + tfpGrowth, 0.98);
+        K = (1.0 - cfg.depreciation) * K + invest;
+
+        const liquidIntensity = (dividendPc + obligations) / Math.max(gdpReal, 1e-12);
+        let inflation = 0.12 * liquidIntensity / Math.max(cfg.housing_supply_elasticity, 0.05);
+        inflation += 0.04 * excessDemand;
+        inflation *= (1.0 - 0.5 * cfg.commons_share);
+        inflation *= (1.0 - 0.4 * Math.min(cfg.tau_land / 0.012, 1.0));
+        if (t === 0) col = 1.0; else col *= 1.0 + inflation;
+
+        for (let i = 0; i < N_AGENTS; i++) broadWealth[i] = wealth[i] + csef;
+        const sortedDisp = Float64Array.from(disposable).sort();
+        const topN = Math.max(1, Math.floor(N_AGENTS / 10));
+        let topSum = 0;
+        for (let i = N_AGENTS - topN; i < N_AGENTS; i++) topSum += sortedDisp[i];
+
+        rows.push({
+          year: t + 1,
+          income_gini: gini(disposable),
+          wealth_gini: gini(broadWealth),
+          median_real_income: median(disposable) / col,
+          top10_after_tax_income: topSum / topN,
+          demand_utilization: utilization,
+          fiscal_balance_pct_gdp: fiscalPct,
+          csef_to_gdp: csef / Math.max(gdpReal, 1e-12),
+          cost_of_living_index: col,
+        });
+
+        const ygPerNb = youthGrants / Math.max(nonBuilderShare, 1e-6);
+        for (let i = 0; i < N_AGENTS; i++) {
+          const eTax = cfg.estate_diffusion_rate * MORTALITY * Math.max(wealth[i] - cfg.estate_cap, 0.0);
+          const savings = disposable[i] * (1.0 - mpc[i]);
+          wealth[i] = Math.max(0.01, wealth[i] + savings - eTax + (isBuilder[i] ? 0.0 : ygPerNb));
+        }
+      }
+      return rows;
+    }
+
+    const CHART_META = {};
+
+    function renderLineChart(svgId, hoverId, seriesList, key, opts = {}) {
+      const svg = document.getElementById(svgId);
+      const W = 460, H = 225;
+      const pad = { top: 14, right: 48, bottom: 26, left: 44 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      let minY = opts.minY ?? Infinity;
+      let maxY = opts.maxY ?? -Infinity;
+      for (const s of seriesList) {
+        for (const r of s.rows) {
+          if (r[key] < minY) minY = r[key];
+          if (r[key] > maxY) maxY = r[key];
+        }
+      }
+      if (minY === maxY) { minY -= 0.1; maxY += 0.1; }
+      const margin = (maxY - minY) * 0.10;
+      if (opts.minY === undefined) minY -= margin;
+      if (opts.maxY === undefined) maxY += margin;
+
+      const xScale = (yr) => pad.left + ((yr - 1) / (YEARS - 1)) * plotW;
+      const yScale = (v) => pad.top + (1 - (v - minY) / (maxY - minY)) * plotH;
+      const fmt = opts.fmt || ((v) => v.toFixed(2));
+      const gradId = `grad-${svgId}`;
+
+      let html = `<defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#059669" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#059669" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>`;
+
+      for (let i = 0; i <= 4; i++) {
+        const val = minY + (i / 4) * (maxY - minY);
+        const y = yScale(val);
+        html += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#ebe2d3" stroke-dasharray="${i === 0 ? '' : '3,3'}" />`;
+        html += `<text x="${pad.left - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-family="Fira Code, monospace" font-size="10" fill="#64748b">${fmt(val)}</text>`;
+      }
+
+      if (minY < 0 && maxY > 0) {
+        const y0 = yScale(0);
+        html += `<line x1="${pad.left}" y1="${y0.toFixed(1)}" x2="${W - pad.right}" y2="${y0.toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2" />`;
+      }
+
+      for (const yr of [1, 10, 20, 30]) {
+        const x = xScale(yr);
+        html += `<text x="${x.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#64748b">Y${yr}</text>`;
+      }
+
+      const seSeries = seriesList[seriesList.length - 1];
+      const baseLineY = yScale(Math.max(minY, 0));
+      const areaPts = [
+        `${xScale(1).toFixed(1)},${baseLineY.toFixed(1)}`,
+        ...seSeries.rows.map((r) => `${xScale(r.year).toFixed(1)},${yScale(r[key]).toFixed(1)}`),
+        `${xScale(YEARS).toFixed(1)},${baseLineY.toFixed(1)}`
+      ].join(' ');
+      html += `<polygon points="${areaPts}" fill="url(#${gradId})" />`;
+
+      const endLabels = [];
+      for (const s of seriesList) {
+        const pts = s.rows.map((r) => `${xScale(r.year).toFixed(1)},${yScale(r[key]).toFixed(1)}`).join(' ');
+        const dashAttr = s.dash ? `stroke-dasharray="${s.dash}"` : '';
+        html += `<polyline fill="none" stroke="${s.color}" stroke-width="${s.width}" ${dashAttr} stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+        const last = s.rows[s.rows.length - 1];
+        const cx = xScale(last.year);
+        const cy = yScale(last[key]);
+        html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${s.primary ? 4 : 3}" fill="${s.primary ? s.color : '#ffffff'}" stroke="${s.color}" stroke-width="${s.primary ? 1.5 : 2}" />`;
+        endLabels.push({ y: cy, color: s.color, text: fmt(last[key]), primary: s.primary });
+      }
+
+      endLabels.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < endLabels.length; i++) {
+        if (endLabels[i].y - endLabels[i - 1].y < 13) endLabels[i].y = endLabels[i - 1].y + 13;
+      }
+      for (const lbl of endLabels) {
+        html += `<text x="${(W - pad.right + 7).toFixed(1)}" y="${(lbl.y + 3.5).toFixed(1)}" font-family="Fira Code, monospace" font-size="10" font-weight="${lbl.primary ? '600' : '500'}" fill="${lbl.color}">${lbl.text}</text>`;
+      }
+
+      html += `<line class="hover-line" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" visibility="hidden" />`;
+      svg.innerHTML = html;
+
+      CHART_META[svgId] = { hoverId, seriesList, key, fmt, pad, plotW, W };
+    }
+
+    function attachChartHover(svgId) {
+      const svg = document.getElementById(svgId);
+      svg.addEventListener('mousemove', (e) => {
+        const m = CHART_META[svgId];
+        if (!m) return;
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * m.W;
+        const frac = Math.max(0, Math.min(1, (relX - m.pad.left) / m.plotW));
+        const idx = Math.round(frac * (YEARS - 1));
+        const x = m.pad.left + (idx / (YEARS - 1)) * m.plotW;
+        const line = svg.querySelector('.hover-line');
+        if (line) {
+          line.setAttribute('x1', x.toFixed(1));
+          line.setAttribute('x2', x.toFixed(1));
+          line.setAttribute('visibility', 'visible');
+        }
+        const [pc, nordic, se] = m.seriesList;
+        document.getElementById(m.hoverId).textContent =
+          `Y${idx + 1} · SE ${m.fmt(se.rows[idx][m.key])} · Cap ${m.fmt(pc.rows[idx][m.key])} · Nor ${m.fmt(nordic.rows[idx][m.key])}`;
+      });
+      svg.addEventListener('mouseleave', () => {
+        const m = CHART_META[svgId];
+        if (!m) return;
+        const line = svg.querySelector('.hover-line');
+        if (line) line.setAttribute('visibility', 'hidden');
+        document.getElementById(m.hoverId).textContent = 'Hover chart to inspect';
+      });
+    }
+
+    ['chart-wealth-gini', 'chart-median-income', 'chart-top10', 'chart-fiscal'].forEach(attachChartHover);
+
+    function readInputs() {
+      const liquid = parseFloat(document.getElementById('liquid_dividend_share').value);
+      const estateCapM = parseFloat(document.getElementById('estate_cap_m').value);
+      return {
+        gamma_end: parseFloat(document.getElementById('gamma_end').value),
+        overrides: {
+          csef_draw_rate: parseFloat(document.getElementById('csef_draw_rate').value),
+          tau_dst: parseFloat(document.getElementById('tau_dst').value),
+          equity_warrant_rate: parseFloat(document.getElementById('equity_warrant_rate').value),
+          equity_cap: parseFloat(document.getElementById('equity_cap').value),
+          liquid_dividend_share: liquid,
+          commons_share: Math.max(0, 1.0 - liquid),
+          estate_diffusion_rate: parseFloat(document.getElementById('estate_diffusion_rate').value),
+          estate_cap: estateCapM * (78.0 / 30.0),
+          housing_supply_elasticity: parseFloat(document.getElementById('housing_supply_elasticity').value),
+          capital_flight_rate: parseFloat(document.getElementById('capital_flight_rate').value),
+        },
+        estateCapM,
+        liquid,
+      };
+    }
+
+    function updateLabels(state) {
+      document.getElementById('val_gamma_end').textContent = `${Math.round(state.gamma_end * 100)}%`;
+      document.getElementById('val_csef_draw_rate').textContent = `${(state.overrides.csef_draw_rate * 100).toFixed(1)}%`;
+      document.getElementById('val_tau_dst').textContent = `${Math.round(state.overrides.tau_dst * 100)}%`;
+      document.getElementById('val_equity_warrant_rate').textContent = `${(state.overrides.equity_warrant_rate * 100).toFixed(1)}%/yr`;
+      document.getElementById('val_equity_cap').textContent = `${Math.round(state.overrides.equity_cap * 100)}%`;
+      const cashPct = Math.round(state.liquid * 100);
+      document.getElementById('val_liquid_dividend_share').textContent = `${cashPct} / ${100 - cashPct}`;
+      document.getElementById('val_estate_diffusion_rate').textContent = `${Math.round(state.overrides.estate_diffusion_rate * 100)}%`;
+      document.getElementById('val_estate_cap_m').textContent = `$${Math.round(state.estateCapM)}M`;
+      document.getElementById('val_housing_supply_elasticity').textContent = state.overrides.housing_supply_elasticity.toFixed(2);
+      document.getElementById('val_capital_flight_rate').textContent = `${Math.round(state.overrides.capital_flight_rate * 100)}%`;
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      for (const [k, v] of Object.entries(p)) {
+        const el = document.getElementById(k);
+        if (el) el.value = v;
+      }
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.preset === name);
+      });
+      update();
+    }
+
+    function update() {
+      const state = readInputs();
+      updateLabels(state);
+
+      const pc = runSimulation('pure_capitalism', state.gamma_end);
+      const nordic = runSimulation('nordic_social_democracy', state.gamma_end);
+      const se = runSimulation('sovereign_equity_v02', state.gamma_end, state.overrides);
+
+      const sEnd = se[se.length - 1];
+      const pEnd = pc[pc.length - 1];
+      const nEnd = nordic[nordic.length - 1];
+
+      const colPct = (sEnd.cost_of_living_index - 1) * 100;
+      const kpis = [
+        { label: 'Wealth Gini', value: sEnd.wealth_gini.toFixed(3), sub: `Cap ${pEnd.wealth_gini.toFixed(2)} · Nordic ${nEnd.wealth_gini.toFixed(2)}` },
+        { label: 'Median Real Income', value: sEnd.median_real_income.toFixed(2), sub: `Cap ${pEnd.median_real_income.toFixed(2)} · Nordic ${nEnd.median_real_income.toFixed(2)}` },
+        { label: 'Top-10% Upside', value: sEnd.top10_after_tax_income.toFixed(1), sub: `Cap ${pEnd.top10_after_tax_income.toFixed(1)} · Nordic ${nEnd.top10_after_tax_income.toFixed(1)}` },
+        { label: 'Cost of Living', value: sEnd.cost_of_living_index.toFixed(3), sub: `${colPct >= 0 ? '+' : ''}${colPct.toFixed(1)}% vs Year 1` },
+      ];
+
+      document.getElementById('kpi-grid').innerHTML = kpis.map((k) => `
+        <div class="card kpi">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('secondary-bar').innerHTML = `
+        <span>Income Gini<strong>${sEnd.income_gini.toFixed(3)}</strong></span>
+        <span>Sovereign Fund / GDP<strong>${sEnd.csef_to_gdp.toFixed(2)}×</strong></span>
+        <span>Demand Utilization<strong>${Math.round(sEnd.demand_utilization * 100)}%</strong></span>
+        <span>Fiscal Balance<strong>${sEnd.fiscal_balance_pct_gdp >= 0 ? '+' : ''}${sEnd.fiscal_balance_pct_gdp.toFixed(1)}%</strong></span>
+      `;
+
+      const tableRows = [
+        { name: 'Sovereign Equity (Yours)', r: sEnd },
+        { name: 'Pure Capitalism', r: pEnd },
+        { name: 'Nordic Social Democracy', r: nEnd },
+      ];
+      document.getElementById('summary-tbody').innerHTML = tableRows.map(({ name, r }) => `
+        <tr>
+          <td><strong>${name}</strong></td>
+          <td class="num">${r.wealth_gini.toFixed(3)}</td>
+          <td class="num">${r.income_gini.toFixed(3)}</td>
+          <td class="num">${r.median_real_income.toFixed(2)}</td>
+          <td class="num">${r.top10_after_tax_income.toFixed(1)}</td>
+          <td class="num">${r.cost_of_living_index.toFixed(3)}</td>
+          <td class="num">${Math.round(r.demand_utilization * 100)}%</td>
+          <td class="num">${r.fiscal_balance_pct_gdp >= 0 ? '+' : ''}${r.fiscal_balance_pct_gdp.toFixed(1)}%</td>
+        </tr>
+      `).join('');
+
+      const series = [
+        { rows: pc, color: '#c2410c', width: 2.0, dash: '6,4', primary: false },
+        { rows: nordic, color: '#2563eb', width: 2.2, dash: '2,4', primary: false },
+        { rows: se, color: '#059669', width: 2.8, dash: '', primary: true },
+      ];
+
+      renderLineChart('chart-wealth-gini', 'hover-wealth-gini', series, 'wealth_gini', { minY: 0.15, maxY: 0.90 });
+      renderLineChart('chart-median-income', 'hover-median-income', series, 'median_real_income', { minY: 0, fmt: (v) => v.toFixed(1) });
+      renderLineChart('chart-top10', 'hover-top10', series, 'top10_after_tax_income', { minY: 0, fmt: (v) => v.toFixed(0) });
+      renderLineChart('chart-fiscal', 'hover-fiscal', series, 'fiscal_balance_pct_gdp', { fmt: (v) => `${v.toFixed(0)}%` });
+    }
+
+    document.querySelectorAll('input[type="range"]').forEach((el) => {
+      el.addEventListener('input', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        update();
+      });
+    });
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => applyPreset('baseline'));
+
+    update();
+  </script>
+</body>
+</html>

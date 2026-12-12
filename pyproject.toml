@@ -1,0 +1,17 @@
+[project]
+name = "sovereign-equity-sim"
+version = "0.2.0"
+description = "Toy macroeconomic and agent-based simulation comparing Pure Capitalism, Nordic Social Democracy, and Sovereign Equity under AI automation shocks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
